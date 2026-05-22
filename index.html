@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Kaspa API Explorer | Simple Builder</title>
+  <style>
+  :root {
+  --text-xs: 0.65rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.85rem;
+  --text-lg: 1rem;
+  --text-xl: 1.2rem;
+  --weight-light: 400;
+  --weight-normal: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --spacing-xs: 0.3rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 0.8rem;
+  --spacing-lg: 1.2rem;
+  --spacing-xl: 1.8rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  background: #0a0e14;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  color: #d1d5db;
+  touch-action: manipulation;
+  font-weight: 400;
+}
+    .sidebar {
+  width: 260px;
+  background: #0f1319;
+  border-right: 0.5px solid #252830;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.sidebar h2 {
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  color: #9ca3af;
+  font-weight: 500;
+  padding-left: 0.5rem;
+}
+.sidebar p {
+  font-size: 0.65rem;
+  color: #6b7280;
+  padding: 0 0.5rem 1rem;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+.intent-group { margin-bottom: 2rem; }
+.intent-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7280;
+  margin-bottom: 0.6rem;
+  padding-left: 0.5rem;
+  font-weight: 500;
+}
+.intent-btn {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 0.15rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.intent-btn:hover { background: #1a1e25; color: #e5e7eb; }
+.intent-btn.active {
+  background: #1a1e25;
+  color: #e5e7eb;
+  font-weight: 500;
+  border-left: 2px solid #2dd4bf;
+  border-radius: 0 8px 8px 0;
+}
+    .main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e14;
+  overflow: hidden;
+}
+.smart-search {
+  flex: 1;
+  min-width: 180px;
+  background: #151a21;
+  border: 0.5px solid #252830;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  color: #d1d5db;
+  font-size: 0.88rem;
+  outline: none;
+  min-height: 40px;
+  font-weight: 400;
+}
+.smart-search:focus { border-color: #2dd4bf; }
+.search-hint { color: #6b7280; font-size: 0.75rem; white-space: nowrap; font-weight: 400; }
+    .workspace {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  padding: 1.2rem;
+  gap: 1.2rem;
+}
+.endpoint-list {
+  width: 340px;
+  background: #0f1319;
+  border-radius: var(--radius-lg);
+  border: 0.5px solid #252830;
+  overflow-y: auto;
+  padding: var(--spacing-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.endpoint-card {
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  border: none;
+  cursor: pointer;
+  transition: 0.15s;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1px;
+  outline: none;
+}
+.endpoint-card:hover { background: #1a1e25; }
+.endpoint-card:focus-visible { outline: 2px solid #2dd4bf; outline-offset: -2px; border-radius: var(--radius-sm); }
+.endpoint-card.selected { background: #1a1e25; border-left: 2px solid #2dd4bf; border-radius: 0 8px 8px 0; }
+.endpoint-method {
+  font-size: 0.6rem;
+  background: #1a2535;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  color: #6b7280;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.endpoint-summary { 
+  font-size: var(--text-base); 
+  color: #d1d5db; 
+  flex: 1; 
+  font-weight: var(--weight-normal); 
+}
+    .help-trigger {
+  background: transparent;
+  border: 0.5px solid #374151;
+  color: #6b7280;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+  flex-shrink: 0;
+  outline: none;
+}
+.help-trigger:hover { border-color: #2dd4bf; color: #9ca3af; }
+.help-trigger:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+.help-trigger-text {
+  background: transparent;
+  border: 0.5px solid #374151;
+  color: #6b7280;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 400;
+  font-size: 0.75rem;
+  transition: 0.15s;
+  white-space: nowrap;
+  outline: none;
+}
+.help-trigger-text:hover { border-color: #2dd4bf; color: #9ca3af; }
+.help-trigger-text:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+.input-panel {
+  background: #0f1319;
+  border-radius: 12px;
+  border: 0.5px solid #252830;
+  padding: 1.2rem;
+  flex-shrink: 0;
+}
+    .summary-box {
+  background: #11161d;
+  border: 0.5px solid #252830;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+}
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; }
+.summary-item {
+  background: #0f1319;
+  border-radius: 8px;
+  padding: 0.6rem;
+  text-align: center;
+  position: relative;
+}
+.summary-label { 
+  font-size: var(--text-xs); 
+  text-transform: uppercase; 
+  color: #6b7280; 
+  margin-bottom: 0.3rem; 
+  letter-spacing: 0.5px; 
+  font-weight: var(--weight-normal); 
+}
+.summary-value { 
+  font-size: var(--text-lg); 
+  font-weight: var(--weight-semibold); 
+  color: #d1d5db; 
+}
+    .text-input {
+  width: 100%;
+  background: #151a21;
+  border: 0.5px solid #252830;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  color: #d1d5db;
+  font-size: 0.85rem;
+  outline: none;
+  min-height: 40px;
+  font-weight: 400;
+}
+.text-input:focus { border-color: #2dd4bf; }
+.text-muted {
+  color: #6b7280;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-light);
+}
+.valid-input { border-color: #22c55e !important; }
+.invalid-input { border-color: #dc2626 !important; }
+.toggle-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.toggle-btn {
+  background: transparent;
+  border: 0.5px solid #374151;
+  color: #9ca3af;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 400;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: 0.15s;
+  min-height: 36px;
+  white-space: nowrap;
+  outline: none;
+}
+.toggle-btn:hover { border-color: #2dd4bf; }
+.toggle-btn:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+.toggle-btn.active { background: #1a2535; border-color: #2dd4bf; color: #d1d5db; }
+.send-btn {
+  background: #252830;
+  border: 0.5px solid #374151;
+  color: #d1d5db;
+  font-weight: 500;
+  padding: 0.7rem 1.6rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  transition: 0.15s;
+  min-height: 44px;
+  min-width: 140px;
+  outline: none;
+}
+.send-btn:hover { background: #2d3239; border-color: #4b5563; }
+.send-btn:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.url-preview {
+  background: #0a0e14;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.75rem;
+  color: #6b7280;
+  word-break: break-all;
+  margin: 0.6rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+    .response-panel {
+  background: #0f1319;
+  border-radius: 12px;
+  border: 0.5px solid #252830;
+  padding: 1.1rem;
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 180px;
+}
+.response-panel pre { white-space: pre-wrap; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.75rem; color: #9ca3af; }
+.help-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.8); z-index: 1000; display: none;
+  align-items: center; justify-content: center; padding: 1rem;
+}
+.help-overlay.active { display: flex; }
+.help-dialog {
+  background: #151a21;
+  border: 0.5px solid #374151;
+  border-radius: 12px;
+  padding: 1.4rem;
+  max-width: 460px;
+  width: 100%;
+  color: #d1d5db;
+}
+.help-dialog h3 { color: #9ca3af; margin-bottom: 0.7rem; font-size: 1rem; font-weight: 500; }
+.help-dialog p { color: #9ca3af; line-height: 1.6; margin-bottom: 0.8rem; font-size: 0.85rem; }
+.help-dialog .example {
+  background: #0a0e14; padding: 0.5rem 0.8rem; border-radius: 6px;
+  font-family: 'SF Mono', monospace; font-size: 0.78rem; color: #6b7280; margin: 0.4rem 0;
+}
+.close-help {
+  background: #2dd4bf; border: none; color: #0a0e14;
+  padding: 0.5rem 1.2rem; border-radius: 6px; font-weight: 500;
+  cursor: pointer; float: right; min-height: 38px; font-size: 0.85rem;
+  outline: none;
+}
+.close-help:hover { background: #249f8c; }
+.close-help:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+            @media (max-width: 850px) {
+  body { flex-direction: column; height: 100dvh; overflow: hidden; }
+  
+  .sidebar { display: none; }
+  
+  .mobile-categories { display: flex !important; }
+  .mobile-endpoint-strip { display: flex; }
+  
+  .top-bar {
+  padding: 0.5rem 0.6rem;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  display: flex;
+  align-items: center;
+}
+  .builder-guide { flex: 1; min-width: 0; }
+  .builder-input { font-size: 0.8rem; padding: 0.45rem 0.7rem; min-height: 36px; }
+  
+  .workspace {
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    gap: 0;
+  }
+  .endpoint-list { display: none; }
+  .builder-area {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .input-panel {
+    padding: 0.7rem;
+    border-radius: 0;
+    border-bottom: 0.5px solid #252830;
+    flex-shrink: 0;
+  }
+  .response-panel {
+    min-height: 150px;
+    border-radius: 0;
+    flex: 1;
+    border: none;
+    border-top: 0.5px solid #252830;
+  }
+  
+  .send-btn { width: 100%; }
+  footer { padding: 1rem 0.8rem 0.8rem !important; margin-top: 1rem !important; }
+footer p { font-size: 0.65rem !important; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+}
+      
+    
+        @media (max-width: 480px) {
+  .builder-input { font-size: 0.75rem; padding: 0.4rem 0.6rem; min-height: 34px; }
+  .mobile-cat-btn { width: 32px; height: 32px; font-size: 0.8rem; }
+  .mobile-endpoint-chip { padding: 0.25rem 0.5rem; font-size: 0.65rem; }
+  .input-panel { padding: 0.6rem; }
+  footer { padding: 0.8rem 0.6rem 0.6rem !important; margin-top: 0.8rem !important; }
+footer p { font-size: 0.6rem !important; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.progress-bar { width: 100%; height: 3px; background: #252830; border-radius: 2px; overflow: hidden; margin-top: 0.3rem; }
+.progress-fill { height: 100%; background: #2dd4bf; border-radius: 2px; transition: width 0.5s; }
+.error-helper {
+  background: #1a1215;
+  border: 0.5px solid #dc2626;
+  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  margin: 0.5rem 0;
+  font-size: 0.78rem;
+  color: #fca5a5;
+  font-weight: 400;
+}
+.loading { color: #6b7280; }
+.param-row { 
+  margin-bottom: var(--spacing-md); 
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 0.5px solid #1a1e25;
+}
+.param-row:last-child { 
+  border-bottom: none; 
+  margin-bottom: var(--spacing-sm); 
+}
+.param-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: #9ca3af;
+  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.required-star { color: #dc2626; }
+
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: #252830; border: 0.5px solid #374151; color: #d1d5db;
+  padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.8rem;
+  z-index: 2000; animation: slideUp 0.3s;
+}
+@keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.summary-item:hover .copy-value-btn { opacity: 1 !important; }
+.copy-value-btn:hover { color: #9ca3af !important; }
+.copy-value-btn:focus-visible { opacity: 1 !important; outline: 2px solid #2dd4bf; outline-offset: 2px; }
+
+.collapsible-section {
+  border: 0.5px solid #252830;
+  border-radius: 10px;
+  margin-bottom: 0.8rem;
+  overflow: hidden;
+}
+.collapsible-header {
+  background: #11161d;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7280;
+  border: none;
+  width: 100%;
+  transition: 0.15s;
+  outline: none;
+}
+.collapsible-header:hover { background: #151a21; color: #9ca3af; }
+.collapsible-header:focus-visible { outline: 2px solid #2dd4bf; outline-offset: -2px; }
+.collapsible-header .arrow {
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+  color: #6b7280;
+  display: inline-block;
+}
+.collapsible-header.open .arrow { transform: rotate(90deg); }
+.collapsible-body {
+  display: none;
+  padding: 0.8rem 1rem;
+  background: #0f1319;
+  border-top: 0.5px solid #252830;
+}
+.collapsible-body.open { display: block; }
+
+.key-field {
+  background: #11161d;
+  border: 0.5px solid #1e2530;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.7rem;
+  margin: 0.2rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.key-field .key-label { 
+  color: #6b7280; 
+  font-size: var(--text-xs); 
+  text-transform: uppercase; 
+  letter-spacing: 0.4px;
+  font-weight: var(--weight-normal);
+}
+.key-field .key-value { 
+  color: #e5e7eb; 
+  font-weight: var(--weight-semibold); 
+  font-size: var(--text-sm); 
+}
+
+.section-divider {
+  border: none;
+  border-top: 0.5px solid #252830;
+  margin: 0.8rem 0;
+}
+
+.response-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0.6rem;
+  border-bottom: 0.5px solid #252830;
+}
+.response-tab {
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  padding: 0.5rem 1rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: 0.15s;
+  font-weight: 500;
+  outline: none;
+}
+.response-tab:hover { color: #9ca3af; }
+.response-tab:focus-visible { outline: 2px solid #2dd4bf; outline-offset: -2px; }
+.response-tab.active { color: #d1d5db; border-bottom-color: #2dd4bf; }
+
+.help-trigger:active,
+.help-trigger-text:active {
+  background: #1a2535 !important;
+  border-color: #2dd4bf !important;
+  color: #d1d5db !important;
+  transform: scale(0.95);
+}
+
+.try-example-btn:active {
+  background: #1a2535 !important;
+  border-color: #2dd4bf !important;
+  color: #d1d5db !important;
+  border-style: solid !important;
+}
+
+.send-btn:active {
+  background: #1a1e25 !important;
+  border-color: #2dd4bf !important;
+  transform: scale(0.97);
+}
+
+.toggle-btn:active {
+  background: #1a2535 !important;
+  border-color: #2dd4bf !important;
+}
+
+.copy-value-btn:active {
+  color: #2dd4bf !important;
+}
+
+.related-link:active {
+  color: #9ca3af !important;
+}
+
+.close-help:active {
+  background: #3a7bc5 !important;
+  transform: scale(0.97);
+}
+
+.builder-guide {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.builder-input {
+  width: 100%;
+  background: #151a21;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  color: #d1d5db;
+  font-size: 0.9rem;
+  outline: none;
+  min-height: 44px;
+  font-weight: 400;
+  transition: 0.15s;
+}
+.builder-input:focus {
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(91,155,213,0.15);
+}
+.builder-input::placeholder {
+  color: #4b5563;
+  font-style: italic;
+}
+.builder-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #151a21;
+  border: 0.5px solid #374151;
+  border-radius: 10px;
+  margin-top: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  display: none;
+}
+.builder-suggestions.active {
+  display: block;
+}
+.builder-suggestion-item {
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  border-bottom: 0.5px solid #1e2530;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: 0.1s;
+  outline: none;
+}
+.builder-suggestion-item:last-child {
+  border-bottom: none;
+}
+.builder-suggestion-item:hover {
+  background: #1a2535;
+}
+.builder-suggestion-item:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: -2px;
+}
+.builder-suggestion-item .suggestion-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.builder-suggestion-item .suggestion-text {
+  flex: 1;
+}
+.builder-suggestion-item .suggestion-title {
+  color: #d1d5db;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.builder-suggestion-item .suggestion-desc {
+  color: #6b7280;
+  font-size: 0.7rem;
+  margin-top: 0.1rem;
+}
+.builder-suggestion-item .suggestion-endpoint {
+  color: #4b5563;
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+
+.mobile-categories {
+  display: none;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+.mobile-cat-btn {
+  background: transparent;
+  border: 0.5px solid #252830;
+  color: #6b7280;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+  flex-shrink: 0;
+  outline: none;
+}
+.mobile-cat-btn.active {
+  background: #1a2535;
+  border-color: #2dd4bf;
+  color: #d1d5db;
+}
+.mobile-cat-btn:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+
+.mobile-endpoint-strip {
+  padding: 0.4rem 0.6rem;
+  background: #0f1319;
+  border-bottom: 0.5px solid #252830;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+.mobile-endpoint-chip {
+  background: transparent;
+  border: 0.5px solid #252830;
+  color: #9ca3af;
+  padding: 0.3rem 0.6rem;
+  border-radius: 15px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: 0.15s;
+  outline: none;
+}
+.mobile-endpoint-chip.selected {
+  background: #1a2535;
+  border-color: #2dd4bf;
+  color: #d1d5db;
+}
+.mobile-endpoint-chip:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+
+.skeleton {
+  background: linear-gradient(90deg, #1a1e25 25%, #252830 50%, #1a1e25 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-text { height: 14px; margin-bottom: 8px; width: 80%; }
+.skeleton-text.short { width: 50%; }
+.skeleton-value { height: 24px; margin-bottom: 12px; width: 60%; }
+
+.response-time {
+  font-size: 0.65rem;
+  color: #4b5563;
+  margin-top: 0.4rem;
+  font-family: 'SF Mono', monospace;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-family: 'SF Mono', monospace;
+  background: #1a1e25;
+  border: 0.5px solid #374151;
+  border-radius: 4px;
+  color: #6b7280;
+}
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar" role="navigation" aria-label="API Categories">
+  <h2>⚡ Kaspa API</h2>
+  <p>Choose what you're building to find the right API.</p>
+  <div class="intent-group">
+    <div class="intent-title">🏦 Wallet & Balance</div>
+    <button class="intent-btn active" data-group="addresses" role="tab" aria-selected="true">Check balances, UTXOs, history</button>
+  </div>
+  <div class="intent-group">
+    <div class="intent-title">🔍 Transactions</div>
+    <button class="intent-btn" data-group="transactions" role="tab" aria-selected="false">Find & verify payments</button>
+  </div>
+  <div class="intent-group">
+    <div class="intent-title">🧱 Block Explorer</div>
+    <button class="intent-btn" data-group="blocks" role="tab" aria-selected="false">Look up blocks & browse chain</button>
+  </div>
+  <div class="intent-group">
+    <div class="intent-title">📊 Network & Market</div>
+    <button class="intent-btn" data-group="network" role="tab" aria-selected="false">Price, hashrate, supply, health</button>
+  </div>
+</div>
+
+  <div class="main">
+    <div class="top-bar">
+  <div class="builder-guide">
+    <input type="text" class="builder-input" id="builderInput" placeholder="What are you building? e.g. balance checker, payment tracker..." autocomplete="off" aria-label="Search for API endpoints">
+    <div class="builder-suggestions" id="builderSuggestions" role="listbox" aria-label="API suggestions"></div>
+  </div>
+  <div class="mobile-categories" id="mobileCategories" role="tablist" aria-label="API categories">
+    <button class="mobile-cat-btn active" data-group="addresses" role="tab" aria-selected="true" aria-label="Wallet & Balance">🏦</button>
+    <button class="mobile-cat-btn" data-group="transactions" role="tab" aria-selected="false" aria-label="Transactions">🔍</button>
+    <button class="mobile-cat-btn" data-group="blocks" role="tab" aria-selected="false" aria-label="Block Explorer">🧱</button>
+    <button class="mobile-cat-btn" data-group="network" role="tab" aria-selected="false" aria-label="Network & Market">📊</button>
+  </div>
+</div>
+    <div class="workspace">
+      <div class="endpoint-list" id="endpointList" role="listbox" aria-label="API endpoints"></div>
+      <div class="builder-area" id="builderArea">
+        <div class="input-panel" id="inputPanel" role="form" aria-label="Request builder"></div>
+        <div class="response-panel" id="responsePanel" role="region" aria-label="API response" aria-live="polite">
+          <p style="color:#7f95b5;">👆 Select an endpoint and click <strong>SEND</strong> or press <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Enter</kbd> to see response.</p>
+        </div>
+      </div>
+    </div>
+  
+<footer style="text-align:center;padding:2rem 1rem 1rem;font-size:0.7rem;color:#6b7280;border-top:0.5px solid #252830;margin-top:2rem;">
+  <p style="margin-bottom:0.5rem;">
+    Made by <a href="https://x.com/weirdtualguy" target="_blank" rel="noopener" style="color:#9ca3af;text-decoration:none;">@weirdtualguy</a>
+  </p>
+  <p style="margin-bottom:0.3rem;">
+    <a href="https://x.com/weirdtualguy" target="_blank" rel="noopener" style="color:#2dd4bf;text-decoration:none;font-size:0.75rem;">Buy me a coffee ☕</a>
+  </p>
+  <p style="font-family:'SF Mono',monospace;font-size:0.6rem;color:#4b5563;word-break:break-all;max-width:500px;margin:0 auto;">
+    kaspa:qp4ljl85vxf6wfj5m46txm9rdnnxdrjwm53wzjhh2we83u2fs8xm5mk5rknv
+  </p>
+</footer>
+  <div class="help-overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-dialog" id="helpDialog"></div>
+  </div>
+
+  <script>
+    (function() {
+      const API_BASE = 'https://api.kaspa.org';
+      const MAX_SUPPLY_SOMPI = 2900000000000000000;
+      
+      // Debounce utility
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+      
+      // Fetch a recent block hash for dynamic examples
+      async function fetchRecentBlockHash() {
+        try {
+          const bd = await fetch(API_BASE + '/info/blockdag').then(r => r.json());
+          if (bd.sink) return bd.sink;
+          if (bd.tips && bd.tips.length > 0) return bd.tips[0];
+        } catch(e) {}
+        return '44edf9bfd32aa154bfad64485882f184372b64bd60565ba121b42fc3cb1238f3';
+      }
+      
+      const EXAMPLES = {
+        blockId: '44edf9bfd32aa154bfad64485882f184372b64bd60565ba121b42fc3cb1238f3', // Will be updated on init
+        kaspaAddress: 'kaspa:qqkqkzjvr7zwxxmjxjkmxxdwju9kjs6e9u82uh59z07vgaks6gg62v8707g73',
+        transactionId: 'a5ae5938dcc3f9799731d906be0e926633c03931ec954e1256e892a1e41b17f6',
+        lowHash: '44edf9bfd32aa154bfad64485882f184372b64bd60565ba121b42fc3cb1238f3', // Will be updated on init
+        day_or_month: '2024-06-15'
+      };
+
+      function sompiToKAS(s) { 
+        const n = typeof s === 'string' ? parseInt(s) : s; 
+        if (isNaN(n)) return '0';
+        const kas = n / 1e8;
+        if (kas >= 1000000) return (kas / 1e6).toFixed(2) + 'M';
+        if (kas >= 1000) return kas.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        return kas.toLocaleString('en-US', { maximumFractionDigits: 6 });
+      }
+      
+      function formatTimestamp(ts) {
+        if (!ts) return 'N/A';
+        const n = typeof ts === 'string' ? parseInt(ts) : ts;
+        if (isNaN(n)) return ts;
+        return new Date(n).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+      }
+      
+      function validateParam(param, val) {
+        if (!val || val === '') return true;
+        if (param.pattern) {
+          try { return new RegExp(param.pattern).test(val); } catch(e) { return true; }
+        }
+        if (param.name === 'blueScore' || param.name === 'blueScoreGte' || param.name === 'blueScoreLt') {
+          return !isNaN(parseInt(val));
+        }
+        return true;
+      }
+      
+      function getValidationMsg(param) {
+        if (param.name === 'kaspaAddress') return '⚠️ Should start with "kaspa:" and have 61-63 characters';
+        if (param.name === 'blockId' || param.name === 'lowHash') return '⚠️ Should be 64 characters (hex: a-f, 0-9)';
+        if (param.name === 'transaction_id') return '⚠️ Should be 64 hex characters';
+        if (param.name === 'day_or_month') return '⚠️ Use format YYYY-MM-DD or YYYY-MM';
+        return '⚠️ Invalid format';
+      }
+      
+      function showToast(msg) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.setAttribute('role', 'status');
+        t.setAttribute('aria-live', 'polite');
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => { if (t.parentNode) t.remove(); }, 2500);
+      }
+      
+      function timeAgo(ts) {
+        const n = typeof ts === 'string' ? parseInt(ts) : ts;
+        if (isNaN(n)) return 'Unknown';
+        const diff = Date.now() - n;
+        const sec = Math.floor(diff / 1000);
+        if (sec < 60) return 'Just now';
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + 'm ago';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + 'h ago';
+        return Math.floor(hr / 24) + 'd ago';
+      }
+
+      // AbortController for cancelling in-flight requests
+      let abortController = null;
+
+      let cachedPruningInfo = null;
+      let cachedPruningTime = 0;
+      async function getPruningInfo() {
+        if (cachedPruningInfo && (Date.now() - cachedPruningTime) < 60000) return cachedPruningInfo;
+        try {
+          const bd = await fetch(API_BASE + '/info/blockdag').then(r => r.json());
+          cachedPruningInfo = { pruningPointHash: bd.pruningPointHash, virtualDaaScore: parseInt(bd.virtualDaaScore) };
+          cachedPruningTime = Date.now();
+          return cachedPruningInfo;
+        } catch (e) { return null; }
+      }
+
+      function generateBlockSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        const hasHeader = !!(data.header?.hash || data.verboseData?.hash);
+        const hasTransactions = data.transactions && data.transactions.length > 0;
+        const hasVerboseData = !!(data.verboseData && Object.keys(data.verboseData).length > 1);
+        if (hasHeader && !hasTransactions && !hasVerboseData) {
+          html += `<div class="summary-item" style="grid-column:1/-1;background:#3d2e0a;border:1px solid #f59e0b;">
+            <div class="summary-label">⚠️ Block Status</div><div class="summary-value" style="color:#f59e0b;font-size:0.8rem;">Pruned</div>
+            <div class="text-muted" style="color:#fbbf24;">Header available, transaction data removed</div></div>`;
+        }
+        if (data.header?.hash || data.verboseData?.hash) {
+          const hashVal = (data.header?.hash || data.verboseData?.hash);
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Block</div><div class="summary-value" style="font-size:0.75rem;">${hashVal.substring(0, 10)}...</div><button class="copy-value-btn" data-value="${hashVal.replace(/"/g, '&quot;')}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy full hash" aria-label="Copy full hash">📋</button></div>`;
+        }
+        if (data.header?.blueScore || data.verboseData?.blueScore) {
+          const bsVal = parseInt(data.header?.blueScore || data.verboseData?.blueScore).toLocaleString('en-US');
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Blue Score</div><div class="summary-value">${bsVal}</div><button class="copy-value-btn" data-value="${bsVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy blue score">📋</button></div>`;
+        }
+        if (data.header?.daaScore) {
+          const daaVal = parseInt(data.header.daaScore).toLocaleString('en-US');
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">DAA Score</div><div class="summary-value">${daaVal}</div><button class="copy-value-btn" data-value="${daaVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy DAA score">📋</button></div>`;
+        }
+        if (data.header?.timestamp) {
+          const timeVal = formatTimestamp(data.header.timestamp);
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Time</div><div class="summary-value" style="font-size:0.72rem;">${timeVal}</div><button class="copy-value-btn" data-value="${timeVal.replace(/"/g, '&quot;')}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy timestamp">📋</button></div>`;
+        }
+        const txCount = data.transactions?.length || data.verboseData?.transactionIds?.length || 0;
+        html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Transactions</div><div class="summary-value">${txCount}</div><button class="copy-value-btn" data-value="${txCount}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy transaction count">📋</button></div>`;
+        if (data.transactions && data.transactions.length > 0) {
+          let totalSompi = 0;
+          data.transactions.forEach(tx => { if (tx.outputs) tx.outputs.forEach(o => { if (o.amount) totalSompi += parseInt(o.amount); }); });
+          if (totalSompi > 0) {
+            const kasVal = sompiToKAS(totalSompi);
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total KAS</div><div class="summary-value">${kasVal}</div><button class="copy-value-btn" data-value="${kasVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total KAS">📋</button></div>`;
+          }
+        }
+        if (data.header?.parents) {
+          const pVal = data.header.parents.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Parents</div><div class="summary-value">${pVal}</div><button class="copy-value-btn" data-value="${pVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy parent count">📋</button></div>`;
+        }
+        if (data.verboseData?.childrenHashes) {
+          const cVal = data.verboseData.childrenHashes.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Children</div><div class="summary-value">${cVal}</div><button class="copy-value-btn" data-value="${cVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy children count">📋</button></div>`;
+        }
+        if (data.verboseData?.isChainBlock !== undefined) {
+          const typeVal = data.verboseData.isChainBlock ? 'Chain Block' : 'DAG Block';
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Type</div><div class="summary-value" style="font-size:0.8rem;">${data.verboseData.isChainBlock ? '⛓️ Chain' : '🔀 DAG'}</div><button class="copy-value-btn" data-value="${typeVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy block type">📋</button></div>`;
+        }
+        if (data.verboseData?.difficulty) {
+          const diffVal = typeof data.verboseData.difficulty === 'number' ? (data.verboseData.difficulty / 1e12).toFixed(2) + 'T' : data.verboseData.difficulty;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Difficulty</div><div class="summary-value" style="font-size:0.72rem;">${diffVal}</div><button class="copy-value-btn" data-value="${diffVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy difficulty">📋</button></div>`;
+        }
+        if (data.extra?.minerAddress) {
+          const minerVal = data.extra.minerAddress;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Miner</div><div class="summary-value" style="font-size:0.65rem;">${minerVal.substring(0, 14)}...</div><button class="copy-value-btn" data-value="${minerVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy full address" aria-label="Copy miner address">📋</button></div>`;
+        }
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateBlocksListSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        
+        if (Array.isArray(data)) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Blocks Found</div><div class="summary-value">${data.length}</div><button class="copy-value-btn" data-value="${data.length}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy block count">📋</button></div>`;
+          
+          let totalTx = 0, totalKAS = 0;
+          data.forEach(b => {
+            if (b.transactions && Array.isArray(b.transactions)) {
+              totalTx += b.transactions.length;
+              b.transactions.forEach(tx => { 
+                if (tx.outputs) tx.outputs.forEach(o => { 
+                  if (o.amount) totalKAS += parseInt(o.amount); 
+                }); 
+              });
+            }
+            if (b.verboseData?.transactionIds) {
+              totalTx += b.verboseData.transactionIds.length;
+            }
+          });
+          
+          if (totalTx > 0) {
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total Tx</div><div class="summary-value">${totalTx}</div><button class="copy-value-btn" data-value="${totalTx}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total transactions">📋</button></div>`;
+          }
+          if (totalKAS > 0) {
+            const kasVal = sompiToKAS(totalKAS);
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total KAS</div><div class="summary-value">${kasVal}</div><button class="copy-value-btn" data-value="${kasVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total KAS">📋</button></div>`;
+          }
+          
+          if (totalTx === 0 && data.length > 0) {
+            const firstBlock = data[0];
+            const lastBlock = data[data.length - 1];
+            if (firstBlock.header?.timestamp) {
+              html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Latest Block Time</div><div class="summary-value" style="font-size:0.7rem;">${formatTimestamp(firstBlock.header.timestamp)}</div></div>`;
+            }
+            if (firstBlock.header?.blueScore) {
+              html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Blue Score Range</div><div class="summary-value" style="font-size:0.75rem;">${parseInt(lastBlock.header?.blueScore || firstBlock.header.blueScore).toLocaleString('en-US')} - ${parseInt(firstBlock.header.blueScore).toLocaleString('en-US')}</div></div>`;
+            }
+          }
+          
+          html += '</div></div>';
+          return html;
+        }
+        
+        if (data.blockHashes) {
+          const bhVal = data.blockHashes.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Blocks Found</div><div class="summary-value">${bhVal}</div><button class="copy-value-btn" data-value="${bhVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy block count">📋</button></div>`;
+        }
+        if (data.blocks) {
+          const fbVal = data.blocks.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Full Blocks</div><div class="summary-value">${fbVal}</div><button class="copy-value-btn" data-value="${fbVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy full blocks count">📋</button></div>`;
+          let totalTx = 0, totalKAS = 0;
+          data.blocks.forEach(b => {
+            if (b.transactions) { totalTx += b.transactions.length; b.transactions.forEach(tx => { if (tx.outputs) tx.outputs.forEach(o => { if (o.amount) totalKAS += parseInt(o.amount); }); }); }
+          });
+          if (totalTx > 0) {
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total Tx</div><div class="summary-value">${totalTx}</div><button class="copy-value-btn" data-value="${totalTx}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total transactions">📋</button></div>`;
+          }
+          if (totalKAS > 0) {
+            const kasVal = sompiToKAS(totalKAS);
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total KAS</div><div class="summary-value">${kasVal}</div><button class="copy-value-btn" data-value="${kasVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total KAS">📋</button></div>`;
+          }
+        }
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateHealthSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        const allSynced = data.kaspadServers?.every(s => s.isSynced) && data.database?.isSynced;
+        const sc = allSynced ? '#22c55e' : '#f59e0b';
+        const statusVal = allSynced ? 'Healthy' : 'Issues Detected';
+        html += `<div class="summary-item" style="grid-column:1/-1;background:${allSynced ? '#0a3d1a' : '#3d2e0a'};position:relative;"><div class="summary-label">Status</div><div class="summary-value" style="color:${sc};">${allSynced ? '✅ Healthy' : '⚠️ Issues'}</div><div style="font-size:0.65rem;color:#9cb4d4;">${allSynced ? 'All systems operational' : 'Some components behind'}</div><button class="copy-value-btn" data-value="${statusVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:${allSynced?'#22c55e':'#f59e0b'};cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy status">📋</button></div>`;
+        if (data.database) {
+          const db = data.database;
+          const dbVal = db.isSynced ? 'Synced' : 'Behind';
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Database</div><div class="summary-value" style="font-size:0.8rem;color:${db.isSynced ? '#22c55e' : '#f59e0b'};">${db.isSynced ? '🟢 Synced' : '🟡 Behind'}</div><button class="copy-value-btn" data-value="${dbVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy database status">📋</button></div>`;
+          if (db.blueScoreDiff !== undefined) {
+            const lagVal = db.blueScoreDiff === 0 ? 'Up to date' : db.blueScoreDiff + ' blocks behind';
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Lag</div><div class="summary-value" style="color:${db.blueScoreDiff === 0 ? '#22c55e' : '#f59e0b'};">${db.blueScoreDiff === 0 ? 'Up to date' : db.blueScoreDiff + ' blocks'}</div><button class="copy-value-btn" data-value="${lagVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy lag value">📋</button></div>`;
+          }
+          if (db.acceptedTxBlockTime) {
+            const lastVal = timeAgo(db.acceptedTxBlockTime);
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Last Tx</div><div class="summary-value" style="font-size:0.7rem;">${lastVal}</div><button class="copy-value-btn" data-value="${lastVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy last transaction time">📋</button></div>`;
+          }
+        }
+        const bsVal = data.kaspadServers?.length || 0;
+        html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Backend Servers</div><div class="summary-value">${bsVal}</div><div style="font-size:0.55rem;color:#6b85a6;">Kaspad instances</div><button class="copy-value-btn" data-value="${bsVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy server count">📋</button></div>`;
+        if (data.kaspadServers?.[0]?.serverVersion) {
+          const verVal = 'v' + data.kaspadServers[0].serverVersion;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Version</div><div class="summary-value" style="font-size:0.8rem;">${verVal}</div><button class="copy-value-btn" data-value="${verVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy version">📋</button></div>`;
+        }
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateAddressSummary(data, type) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        if (type === 'balance' && data.address) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Address</div><div class="summary-value" style="font-size:0.65rem;">${data.address.substring(0, 18)}...</div><button class="copy-value-btn" data-value="${data.address}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy full address" aria-label="Copy address">📋</button></div>`;
+          const kas = parseInt(data.balance) / 1e8;
+          let kasStr;
+          if (kas >= 1000000) kasStr = (kas / 1e6).toFixed(2) + 'M KAS';
+          else if (kas >= 1000) kasStr = kas.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' KAS';
+          else kasStr = kas.toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' KAS';
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Balance</div><div class="summary-value">${kasStr}</div><div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100, (kas / 29e9) * 100)}%"></div></div><button class="copy-value-btn" data-value="${kasStr}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy balance">📋</button></div>`;
+        }
+        if (type === 'utxos' && Array.isArray(data)) {
+          const uVal = data.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">UTXOs</div><div class="summary-value">${uVal}</div><button class="copy-value-btn" data-value="${uVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy UTXO count">📋</button></div>`;
+          let total = 0;
+          data.forEach(u => { if (u.utxoEntry?.amount) total += parseInt(u.utxoEntry.amount); });
+          if (total > 0) {
+            const valStr = sompiToKAS(total) + ' KAS';
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Value</div><div class="summary-value">${valStr}</div><button class="copy-value-btn" data-value="${valStr}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total value">📋</button></div>`;
+          }
+        }
+        if (type === 'txcount' && data.total !== undefined) {
+          const tcVal = data.total.toLocaleString('en-US');
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total Tx</div><div class="summary-value">${tcVal}</div><button class="copy-value-btn" data-value="${tcVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy total transactions">📋</button></div>`;
+        }
+        if (type === 'utxocount' && data.count !== undefined) {
+          const ucVal = data.count.toLocaleString('en-US');
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">UTXOs</div><div class="summary-value">${ucVal}</div><button class="copy-value-btn" data-value="${ucVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy UTXO count">📋</button></div>`;
+        }
+        if (type === 'txhistory' && Array.isArray(data)) {
+          const thVal = data.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Tx Shown</div><div class="summary-value">${thVal}</div><button class="copy-value-btn" data-value="${thVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy shown transactions">📋</button></div>`;
+        }
+        if (type === 'multibalance' && Array.isArray(data)) {
+          const mbVal = data.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Addresses</div><div class="summary-value">${mbVal}</div><button class="copy-value-btn" data-value="${mbVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy address count">📋</button></div>`;
+          let total = 0;
+          data.forEach(a => { if (a.balance) total += parseInt(a.balance); });
+          if (total > 0) {
+            const combVal = sompiToKAS(total) + ' KAS';
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Combined</div><div class="summary-value">${combVal}</div><button class="copy-value-btn" data-value="${combVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy combined balance">📋</button></div>`;
+          }
+        }
+        if (type === 'richlist' && Array.isArray(data)) {
+          const rlVal = data.length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Top Addresses</div><div class="summary-value">${rlVal}</div><button class="copy-value-btn" data-value="${rlVal}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy top addresses count">📋</button></div>`;
+        }
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateTransactionSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        
+        if (data.transaction_id) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Transaction ID</div><div class="summary-value" style="font-size:0.65rem;">${data.transaction_id.substring(0, 16)}...</div><button class="copy-value-btn" data-value="${data.transaction_id}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy transaction ID">📋</button></div>`;
+        }
+        
+        if (data.is_accepted !== undefined) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Status</div><div class="summary-value" style="color:${data.is_accepted ? '#22c55e' : '#f59e0b'};">${data.is_accepted ? '✅ Confirmed' : '⏳ Pending'}</div></div>`;
+        }
+        
+        if (data.block_time) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Time</div><div class="summary-value" style="font-size:0.7rem;">${formatTimestamp(data.block_time)}</div><button class="copy-value-btn" data-value="${formatTimestamp(data.block_time).replace(/"/g, '&quot;')}" style="position:absolute;top:3px;right:3px;background:transparent;border:none;color:#374151;cursor:pointer;font-size:0.55rem;opacity:0;" title="Copy" aria-label="Copy timestamp">📋</button></div>`;
+        }
+        
+        const inputCount = data.inputs?.length || 0;
+        const outputCount = data.outputs?.length || 0;
+        html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Inputs</div><div class="summary-value">${inputCount}</div></div>`;
+        html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Outputs</div><div class="summary-value">${outputCount}</div></div>`;
+        
+        let totalOut = 0;
+        if (data.outputs) {
+          data.outputs.forEach(o => { if (o.amount) totalOut += parseInt(o.amount); });
+        }
+        if (totalOut > 0) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total Output</div><div class="summary-value">${sompiToKAS(totalOut)} KAS</div></div>`;
+        }
+        
+        if (data.mass) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Mass</div><div class="summary-value">${parseInt(data.mass).toLocaleString('en-US')}</div></div>`;
+        }
+        
+        if (data.accepting_block_blue_score) {
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Confirmed at Blue Score</div><div class="summary-value">${data.accepting_block_blue_score.toLocaleString('en-US')}</div></div>`;
+        }
+        
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateTxSearchSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        
+        if (Array.isArray(data)) {
+          const total = data.length;
+          const confirmed = data.filter(tx => tx.is_accepted).length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Transactions Found</div><div class="summary-value">${total}</div></div>`;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Confirmed</div><div class="summary-value" style="color:#22c55e;">${confirmed}</div></div>`;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Pending/Rejected</div><div class="summary-value" style="color:#f59e0b;">${total - confirmed}</div></div>`;
+          
+          let totalKAS = 0;
+          data.forEach(tx => {
+            if (tx.outputs) tx.outputs.forEach(o => { if (o.amount) totalKAS += parseInt(o.amount); });
+          });
+          if (totalKAS > 0) {
+            html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Total KAS Moved</div><div class="summary-value">${sompiToKAS(totalKAS)}</div></div>`;
+          }
+        }
+        
+        html += '</div></div>';
+        return html;
+      }
+
+      function generateTxAcceptanceSummary(data) {
+        let html = '<div class="summary-box"><div class="summary-grid">';
+        
+        if (Array.isArray(data)) {
+          const total = data.length;
+          const accepted = data.filter(tx => tx.accepted).length;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Checked</div><div class="summary-value">${total}</div></div>`;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Accepted</div><div class="summary-value" style="color:#22c55e;">${accepted} ✅</div></div>`;
+          html += `<div class="summary-item" style="position:relative;"><div class="summary-label">Rejected</div><div class="summary-value" style="color:#f87171;">${total - accepted} ❌</div></div>`;
+        }
+        
+        html += '</div></div>';
+        return html;
+      }
+
+function extractKeyFields(data, summaryType) {
+  const fields = [];
+  
+  if (summaryType === 'block') {
+    if (data.header?.hash || data.verboseData?.hash) {
+      fields.push({ label: 'Block Hash', value: (data.header?.hash || data.verboseData?.hash).substring(0, 20) + '...' });
+    }
+    if (data.header?.blueScore) {
+      fields.push({ label: 'Blue Score', value: parseInt(data.header.blueScore).toLocaleString('en-US') });
+    }
+    if (data.header?.timestamp) {
+      fields.push({ label: 'Mined', value: formatTimestamp(data.header.timestamp) });
+    }
+    if (data.verboseData?.isChainBlock !== undefined) {
+      fields.push({ label: 'Block Type', value: data.verboseData.isChainBlock ? '⛓️ Chain Block' : '🔀 DAG Block' });
+    }
+    if (data.transactions) {
+      fields.push({ label: 'Transactions', value: data.transactions.length + ' tx' });
+    }
+  } else if (summaryType === 'health') {
+    const allSynced = data.kaspadServers?.every(s => s.isSynced) && data.database?.isSynced;
+    fields.push({ label: 'Status', value: allSynced ? '✅ Healthy' : '⚠️ Issues' });
+    if (data.database?.blueScore) {
+      fields.push({ label: 'Database Blue Score', value: data.database.blueScore.toLocaleString('en-US') });
+    }
+    if (data.kaspadServers?.[0]?.serverVersion) {
+      fields.push({ label: 'Server Version', value: 'v' + data.kaspadServers[0].serverVersion });
+    }
+  } else if (summaryType === 'balance') {
+    if (data.address) {
+      fields.push({ label: 'Address', value: data.address.substring(0, 20) + '...' });
+    }
+    if (data.balance) {
+      const kas = parseInt(data.balance) / 1e8;
+      let formatted;
+      if (kas >= 1000000) formatted = (kas / 1e6).toFixed(2) + 'M KAS';
+      else if (kas >= 1000) formatted = kas.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' KAS';
+      else formatted = kas.toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' KAS';
+      fields.push({ label: 'Balance', value: formatted });
+    }
+  } else if (summaryType === 'utxos') {
+    fields.push({ label: 'UTXO Count', value: (Array.isArray(data) ? data.length : 0) + ' UTXOs' });
+  } else if (summaryType === 'txcount') {
+    fields.push({ label: 'Total Transactions', value: (data.total || 0).toLocaleString('en-US') });
+  } else if (summaryType === 'transaction') {
+    if (data.transaction_id) {
+      fields.push({ label: 'Transaction ID', value: data.transaction_id.substring(0, 20) + '...' });
+    }
+    if (data.is_accepted !== undefined) {
+      fields.push({ label: 'Status', value: data.is_accepted ? '✅ Confirmed' : '⏳ Pending' });
+    }
+    if (data.block_time) {
+      fields.push({ label: 'Time', value: formatTimestamp(data.block_time) });
+    }
+  }
+  
+  return fields;
+}
+
+      function getErrorHelp(status) {
+        if (status === 422) return '⚠️ <strong>Validation Error:</strong> Check that all required fields are filled correctly. Addresses must start with "kaspa:" and hashes must be 64 hex characters.';
+        if (status === 404) return '🔍 <strong>Not Found:</strong> The block, transaction, or address doesn\'t exist. Double-check the ID.';
+        if (status === 503) return '🛑 <strong>Service Unavailable:</strong> The API server is temporarily overloaded. Try again in a moment.';
+        if (status === 0) return '🌐 <strong>Network Error:</strong> Could not reach the API server. Check your internet connection.';
+        return `❌ <strong>Error ${status}:</strong> Something went wrong with the request.`;
+      }
+
+      const endpoints = [
+        { id: 'price', group: 'network', method: 'GET', path: '/info/price', summary: 'Current KAS Price', useCase: 'Build a price ticker, portfolio value calculator, or market alert bot.', help: 'Shows the current market price of Kaspa (KAS) in US dollars.', params: [{ name: 'stringOnly', type: 'boolean', default: false, label: 'Return as text only', help: 'ON = just the number. OFF = full JSON details.' }] },
+        { id: 'marketcap', group: 'network', method: 'GET', path: '/info/marketcap', summary: 'Market Cap', useCase: 'Build a market overview dashboard or compare Kaspa against other coins.', help: 'Total market value of all Kaspa coins (price × circulating supply).', params: [{ name: 'stringOnly', type: 'boolean', default: false, label: 'Return as text only' }] },
+        { id: 'hashrate', group: 'network', method: 'GET', path: '/info/hashrate', summary: 'Network Hashrate', useCase: 'Build a mining monitor, network security tracker, or hashrate chart.', help: 'Current computing power securing the Kaspa network, measured in TH/s.', params: [{ name: 'stringOnly', type: 'boolean', default: false, label: 'Return as text only' }] },
+        { id: 'hashrateMax', group: 'network', method: 'GET', path: '/info/hashrate/max', summary: 'Max Hashrate', useCase: 'Show the all-time high hashrate on a network stats page.', help: 'The highest hashrate ever recorded on the Kaspa network.', params: [] },
+        { id: 'hashrateHistory', group: 'network', method: 'GET', path: '/info/hashrate/history', summary: 'Hashrate History', useCase: 'Build a hashrate chart or analyze mining trends over time.', help: 'Historical hashrate samples. Choose a resolution for different timeframes.', params: [{ name: 'resolution', type: 'enum', enumValues: ['15m', '1h', '3h', '1d', '7d'], default: '1h', label: 'Resolution', help: '15m = detailed, 7d = weekly overview.' }] },
+        { id: 'hashrateHistoryDay', group: 'network', method: 'GET', path: '/info/hashrate/history/{day_or_month}', summary: 'Hashrate for Specific Day', useCase: 'Compare hashrate on different days or investigate a specific date.', help: 'Get hashrate history for a specific UTC day (YYYY-MM-DD) or month (YYYY-MM).', params: [{ name: 'day_or_month', type: 'string', in: 'path', required: true, placeholder: 'YYYY-MM-DD or YYYY-MM', pattern: '^\\d{4}-\\d{2}(-\\d{2})?$', help: 'Enter a date like 2024-01-15 or month like 2024-01.' }, { name: 'resolution', type: 'enum', enumValues: ['15m', '1h'], default: '1h', label: 'Resolution' }] },
+        { id: 'blockdag', group: 'network', method: 'GET', path: '/info/blockdag', summary: 'Network Overview', useCase: 'Build a network status page showing total blocks, difficulty, and sync status.', help: 'Overall network status: total blocks, difficulty, network name, and more.', params: [] },
+        { id: 'coinsupply', group: 'network', method: 'GET', path: '/info/coinsupply', summary: 'Coin Supply', useCase: 'Build a supply tracker or show how much KAS is in circulation vs total.', help: 'Shows circulating supply and maximum supply of KAS (29 billion total).', params: [] },
+        { id: 'coinsupplyCirc', group: 'network', method: 'GET', path: '/info/coinsupply/circulating', summary: 'Circulating Coins', useCase: 'Get just the circulating number for a simple display.', help: 'Get the circulating amount of KAS as a simple number.', params: [{ name: 'in_billion', type: 'boolean', default: false, label: 'Show in billions', help: 'ON = returns like "27.45". OFF = raw sompi number.' }] },
+        { id: 'coinsupplyTotal', group: 'network', method: 'GET', path: '/info/coinsupply/total', summary: 'Total Coins', useCase: 'Display the maximum KAS supply on your website or app.', help: 'Get the total maximum KAS supply as a number.', params: [{ name: 'in_billion', type: 'boolean', default: false, label: 'Show in billions' }] },
+        { id: 'health', group: 'network', method: 'GET', path: '/info/health', summary: 'Node Health', useCase: 'Build an API status monitor or check if the network is healthy before sending transactions.', help: 'Checks if the API server and database are healthy and in sync.', summaryType: 'health', params: [] },
+        { id: 'kaspad', group: 'network', method: 'GET', path: '/info/kaspad', summary: 'Server Status', useCase: 'Check what version the API is running or monitor mempool size.', help: 'Details about the Kaspad node powering this API: version, sync status, mempool size.', params: [] },
+        { id: 'feeestimate', group: 'network', method: 'GET', path: '/info/fee-estimate', summary: 'Fee Estimate', useCase: 'Build a fee recommender that tells users how much to pay for transactions.', help: 'Recommended transaction fees: priority, normal, and low buckets.', params: [] },
+        { id: 'blockreward', group: 'network', method: 'GET', path: '/info/blockreward', summary: 'Block Reward', useCase: 'Build a mining calculator or show miners what they earn per block.', help: 'Current mining reward for finding a new block.', params: [{ name: 'stringOnly', type: 'boolean', default: false, label: 'Return as text only' }] },
+        { id: 'halving', group: 'network', method: 'GET', path: '/info/halving', summary: 'Halving Info', useCase: 'Build a halving countdown timer or show when the next reward reduction happens.', help: 'Information about the next chromatic halving event: date and new reward.', params: [] },
+        { id: 'vcsBlueScore', group: 'network', method: 'GET', path: '/info/virtual-chain-blue-score', summary: 'Current Block Height', useCase: 'Show the latest block number or check sync progress of your own node.', help: 'Returns the blue score of the sink (current tip). Like the current block height.', params: [] },
+        { id: 'blockById', group: 'blocks', method: 'GET', path: '/blocks/{blockId}', summary: 'Look Up a Block', useCase: 'Build a block explorer, verify a mined block, or check block contents.', help: 'Find a specific block by its 64-character hash. See transactions, timestamp, miner, and more.', summaryType: 'block', params: [{ name: 'blockId', type: 'string', in: 'path', required: true, placeholder: '64-char hex (e.g. 44edf9bf...)', pattern: '[a-f0-9]{64}', help: 'The unique 64-character block hash. Only letters a-f and numbers 0-9.' }, { name: 'includeTransactions', type: 'boolean', default: true, label: 'Include Transactions', help: 'ON (default) = shows all transactions in this block.' }, { name: 'includeColor', type: 'boolean', default: false, label: 'Include Color Info', help: 'For colored coins. Most users can leave OFF.' }] },
+        { id: 'blocksList', group: 'blocks', method: 'GET', path: '/blocks', summary: 'Browse Blocks', useCase: 'Build a block feed or show recent blocks on your explorer.', help: 'Browse blocks starting from a specific block hash. Like "show me blocks after this one".', summaryType: 'blocksList', params: [{ name: 'lowHash', type: 'string', in: 'query', required: true, placeholder: 'Starting block hash (64 hex)', pattern: '[a-f0-9]{64}', help: 'The block hash to start from. Returns blocks that come after this one.' }, { name: 'includeBlocks', type: 'boolean', default: false, label: 'Include Full Block Data', help: 'ON = complete block details. OFF = just hashes (faster).' }, { name: 'includeTransactions', type: 'boolean', default: false, label: 'Include Transactions' }] },
+        { id: 'blocksFromBluescore', group: 'blocks', method: 'GET', path: '/blocks-from-bluescore', summary: 'Blocks by Number', useCase: 'Build a paginated block explorer or find blocks from a specific height.', help: 'Every block has a number (blue score). Newer blocks have higher numbers. Fill in exactly ONE option.', summaryType: 'blocksList', params: [{ name: 'blueScore', type: 'integer', label: 'Exact Number', required: false, placeholder: 'e.g. 26000000', help: 'Find the block at this exact number.' }, { name: 'blueScoreGte', type: 'integer', label: 'Newer than (≥)', required: false, placeholder: 'e.g. 26000000', help: 'Show blocks at or above this number.' }, { name: 'blueScoreLt', type: 'integer', label: 'Older than (<)', required: false, placeholder: 'e.g. 1000000', help: 'Show blocks below this number.' }, { name: 'includeTransactions', type: 'boolean', default: false, label: 'Include Transactions' }] },
+        { id: 'txById', group: 'transactions', method: 'GET', path: '/transactions/{transaction_id}', summary: 'Look Up a Transaction', useCase: 'Build a payment verifier, transaction explorer, or confirmation checker.', help: 'Find a specific transaction by its 64-character ID. See sender, receiver, amount, and confirmation status.', summaryType: 'transaction', params: [{ name: 'transaction_id', type: 'string', in: 'path', required: true, placeholder: '64-char tx id', pattern: '[a-f0-9]{64}', help: 'The unique 64-character transaction ID from your wallet or explorer.' }, { name: 'inputs', type: 'boolean', default: true, label: 'Show Inputs', help: 'ON = shows where the funds came from.' }, { name: 'outputs', type: 'boolean', default: true, label: 'Show Outputs', help: 'ON = shows where the funds went to.' }, { name: 'resolve_previous_outpoints', type: 'enum', enumValues: ['no', 'light', 'full'], default: 'no', label: 'Show Full Details', help: '"No" = simplest. "Light" = show address & amount. "Full" = all details.' }] },
+        { id: 'txSearch', group: 'transactions', method: 'POST', path: '/transactions/search', summary: 'Search Transactions', useCase: 'Build a bulk transaction lookup tool for auditing or monitoring multiple payments.', help: 'Search for multiple transactions at once by providing a list of transaction IDs.', summaryType: 'txsearch', params: [{ name: 'transactionIds', type: 'array', in: 'body', placeholder: 'txid1, txid2, txid3...', help: 'Multiple 64-character transaction IDs separated by commas.' }, { name: 'resolve_previous_outpoints', type: 'enum', enumValues: ['no', 'light', 'full'], default: 'no', label: 'Show Full Details' }] },
+        { id: 'txAcceptance', group: 'transactions', method: 'POST', path: '/transactions/acceptance', summary: 'Check if Confirmed', useCase: 'Build a confirmation tracker that tells users when their payment is accepted.', help: 'Check if one or more transactions have been accepted (confirmed) by the network.', summaryType: 'txacceptance', params: [{ name: 'transactionIds', type: 'array', in: 'body', placeholder: 'txid1, txid2...', help: 'Transaction IDs to check. Returns whether each is accepted and when.' }] },
+        { id: 'txCount', group: 'transactions', method: 'GET', path: '/transactions/count/', summary: 'Total Transaction Count', useCase: 'Show the total number of transactions ever processed on Kaspa.', help: 'Get the total number of accepted transactions on the network.', params: [] },
+        { id: 'txCountDay', group: 'transactions', method: 'GET', path: '/transactions/count/{day_or_month}', summary: 'Daily Tx Count', useCase: 'Build a daily transaction chart or compare network activity across days.', help: 'Get the number of accepted transactions for a specific UTC day or month.', params: [{ name: 'day_or_month', type: 'string', in: 'path', required: true, placeholder: 'YYYY-MM-DD or YYYY-MM', pattern: '^\\d{4}-\\d{2}(-\\d{2})?$', help: 'Date like 2024-01-15 or month like 2024-01.' }] },
+        { id: 'txMass', group: 'transactions', method: 'POST', path: '/transactions/mass', summary: 'Estimate Tx Size', useCase: 'Build a fee calculator that estimates cost before sending a transaction.', help: 'Calculate the mass of a transaction (needed for fee estimation). For developers.', params: [{ name: 'transaction', type: 'string', in: 'body', placeholder: 'Paste full transaction JSON...', help: 'The complete signed transaction object.' }] },
+        { id: 'balance', group: 'addresses', method: 'GET', path: '/addresses/{kaspaAddress}/balance', summary: 'Address Balance', useCase: 'Build a wallet balance checker, portfolio tracker, or payment verification tool.', help: 'Check the current balance of any Kaspa address in KAS.', summaryType: 'balance', params: [{ name: 'kaspaAddress', type: 'string', in: 'path', required: true, placeholder: 'kaspa:qqkqkz...', pattern: '^kaspa:[a-z0-9]{61,63}$', help: 'A Kaspa address always starts with "kaspa:" and has about 61-63 characters.' }] },
+        { id: 'utxos', group: 'addresses', method: 'GET', path: '/addresses/{kaspaAddress}/utxos', summary: 'Address UTXOs', useCase: 'Build a UTXO viewer or analyze how many "coins" make up a balance.', help: 'View all unspent transaction outputs (UTXOs) for an address. Like seeing individual bills in a wallet.', summaryType: 'utxos', params: [{ name: 'kaspaAddress', type: 'string', in: 'path', required: true, placeholder: 'kaspa:q...', pattern: '^kaspa:[a-z0-9]{61,63}$', help: 'The Kaspa address to check.' }] },
+        { id: 'utxoCount', group: 'addresses', method: 'GET', path: '/addresses/{kaspaAddress}/utxos/count', summary: 'UTXO Count', useCase: 'Show how many UTXOs an address has — useful for fee estimation.', help: 'Quick count of how many UTXOs an address has. Fewer UTXOs = simpler transactions.', summaryType: 'utxocount', params: [{ name: 'kaspaAddress', type: 'string', in: 'path', required: true, placeholder: 'kaspa:q...', pattern: '^kaspa:[a-z0-9]{61,63}$' }] },
+        { id: 'txCountAddr', group: 'addresses', method: 'GET', path: '/addresses/{kaspaAddress}/transactions-count', summary: 'Address Tx Count', useCase: 'Show how active an address has been — useful for wallet history summaries.', help: 'How many total transactions has this address been involved in?', summaryType: 'txcount', params: [{ name: 'kaspaAddress', type: 'string', in: 'path', required: true, placeholder: 'kaspa:q...', pattern: '^kaspa:[a-z0-9]{61,63}$' }] },
+        { id: 'fullTxsPage', group: 'addresses', method: 'GET', path: '/addresses/{kaspaAddress}/full-transactions-page', summary: 'Transaction History', useCase: 'Build a full account statement or transaction list for any address.', help: 'Full transaction history for an address, like an account statement.', summaryType: 'txhistory', params: [{ name: 'kaspaAddress', type: 'string', in: 'path', required: true, placeholder: 'kaspa:q...', pattern: '^kaspa:[a-z0-9]{61,63}$', help: 'The Kaspa address to get history for.' }, { name: 'limit', type: 'integer', default: 50, max: 500, label: 'Number of Records (max 500)', help: 'How many transactions to show. Default 50, max 500.' }, { name: 'before', type: 'integer', label: 'Before timestamp (ms)', placeholder: 'optional', help: 'Only show transactions before this time.' }, { name: 'after', type: 'integer', label: 'After timestamp (ms)', placeholder: 'optional', help: 'Only show transactions after this time.' }, { name: 'resolve_previous_outpoints', type: 'enum', enumValues: ['no', 'light', 'full'], default: 'no', label: 'Show Full Details' }] },
+        { id: 'multiBalance', group: 'addresses', method: 'POST', path: '/addresses/balances', summary: 'Multiple Balances', useCase: 'Build a portfolio tracker that checks many addresses at once.', help: 'Check balances for several addresses at once.', summaryType: 'multibalance', params: [{ name: 'addresses', type: 'array', in: 'body', placeholder: 'kaspa:addr1, kaspa:addr2...', help: 'Multiple Kaspa addresses separated by commas.' }] },
+        { id: 'activeCount', group: 'addresses', method: 'GET', path: '/addresses/active/count/', summary: 'Active Addresses', useCase: 'Show how many unique addresses are active on the network.', help: 'Get the total count of active addresses on the network.', params: [] },
+        { id: 'activeCountDay', group: 'addresses', method: 'GET', path: '/addresses/active/count/{day_or_month}', summary: 'Active Addresses by Day', useCase: 'Track daily active users or build an activity chart.', help: 'Count of active addresses for a specific UTC day or month.', params: [{ name: 'day_or_month', type: 'string', in: 'path', required: true, placeholder: 'YYYY-MM-DD or YYYY-MM', pattern: '^\\d{4}-\\d{2}(-\\d{2})?$', help: 'Date like 2024-01-15 or month like 2024-01.' }] },
+        { id: 'topAddresses', group: 'addresses', method: 'GET', path: '/addresses/top', summary: 'Rich List', useCase: 'Build a whale tracker or show the richest Kaspa addresses.', help: 'Get the top Kaspa addresses by balance. The rich list! Currently limited to 1 page of results from the API.', summaryType: 'richlist', params: [{ name: 'limit', type: 'enum', enumValues: [1], default: 1, label: 'Limit', help: 'Currently only supports limit=1 (returns one page). The API restricts rich list to 1 page.' }, { name: 'before', type: 'integer', label: 'Before timestamp', placeholder: 'optional', help: 'Get historical rich list data from before this time.' }] },
+      ];
+
+      const builderGuides = [
+        { keywords: ['balance', 'check wallet', 'how much', 'balance checker', 'wallet balance', 'portfolio', 'track wallet'], endpoint: 'balance', icon: '💰', title: 'Check a wallet balance', desc: 'See how much KAS is in any address' },
+        { keywords: ['utxo', 'coins', 'pieces', 'unspent', 'bills'], endpoint: 'utxos', icon: '🪙', title: 'View address UTXOs', desc: 'See individual "coins" that make up a balance' },
+        { keywords: ['history', 'transactions', 'statement', 'activity', 'account'], endpoint: 'fullTxsPage', icon: '📋', title: 'Get transaction history', desc: 'Full account statement for any address' },
+        { keywords: ['payment', 'verify', 'confirm', 'check transaction', 'tx', 'transaction'], endpoint: 'txById', icon: '✅', title: 'Verify a payment', desc: 'Check if a transaction is confirmed' },
+        { keywords: ['block', 'explorer', 'block explorer', 'find block', 'block hash'], endpoint: 'blockById', icon: '🧱', title: 'Look up a block', desc: 'Find a block by its hash' },
+        { keywords: ['recent', 'latest', 'new blocks', 'browse', 'feed'], endpoint: 'blocksList', icon: '📡', title: 'Browse recent blocks', desc: 'See the newest blocks on the network' },
+        { keywords: ['price', 'kas price', 'value', 'worth', 'market'], endpoint: 'price', icon: '💵', title: 'Get current KAS price', desc: 'See the market price in USD' },
+        { keywords: ['hashrate', 'mining', 'hash', 'power', 'security'], endpoint: 'hashrate', icon: '⚡', title: 'Check network hashrate', desc: 'See computing power securing Kaspa' },
+        { keywords: ['supply', 'circulating', 'total coins', 'how many kas'], endpoint: 'coinsupply', icon: '📊', title: 'See coin supply', desc: 'Circulating and total KAS supply' },
+        { keywords: ['health', 'status', 'node', 'server', 'up', 'online'], endpoint: 'health', icon: '🏥', title: 'Check network health', desc: 'See if the API and nodes are healthy' },
+        { keywords: ['fee', 'cost', 'gas', 'estimate'], endpoint: 'feeestimate', icon: '💸', title: 'Estimate transaction fees', desc: 'See recommended fees before sending' },
+        { keywords: ['reward', 'mining reward', 'block reward', 'miner'], endpoint: 'blockreward', icon: '⛏️', title: 'See block reward', desc: 'What miners earn per block' },
+        { keywords: ['halving', 'halvening', 'half', 'reduction'], endpoint: 'halving', icon: '📅', title: 'Halving countdown', desc: 'When the next reward reduction happens' },
+        { keywords: ['rich', 'top', 'whale', 'richest', 'wealthy'], endpoint: 'topAddresses', icon: '🐋', title: 'See richest addresses', desc: 'Top addresses by balance (rich list)' },
+        { keywords: ['active', 'daily', 'users', 'activity', 'count'], endpoint: 'activeCount', icon: '👥', title: 'Active address count', desc: 'How many unique addresses are active' },
+        { keywords: ['multiple', 'batch', 'many', 'several', 'list'], endpoint: 'multiBalance', icon: '📋', title: 'Check multiple balances', desc: 'Look up several addresses at once' },
+      ];
+
+      let currentGroup = 'addresses';
+      let selectedEndpoint = endpoints.find(e => e.group === 'addresses') || endpoints[0];
+      let paramValues = {};
+
+      const endpointListEl = document.getElementById('endpointList');
+      const inputPanelEl = document.getElementById('inputPanel');
+      const responsePanel = document.getElementById('responsePanel');
+      const helpOverlay = document.getElementById('helpOverlay');
+      const helpDialog = document.getElementById('helpDialog');
+
+      // State for URL sharing
+      function encodeState() {
+        const state = {
+          group: currentGroup,
+          endpoint: selectedEndpoint?.id,
+          params: paramValues
+        };
+        const encoded = btoa(encodeURIComponent(JSON.stringify(state)));
+        window.location.hash = encoded;
+      }
+      
+      function decodeState() {
+        try {
+          const hash = window.location.hash.slice(1);
+          if (!hash) return false;
+          const decoded = JSON.parse(decodeURIComponent(atob(hash)));
+          if (decoded.endpoint && endpoints.find(e => e.id === decoded.endpoint)) {
+            currentGroup = decoded.group || endpoints.find(e => e.id === decoded.endpoint).group;
+            selectedEndpoint = endpoints.find(e => e.id === decoded.endpoint);
+            paramValues = decoded.params || {};
+            return true;
+          }
+        } catch(e) {}
+        return false;
+      }
+
+      function showHelp(title, content, example) {
+        let html = `<h3 id="helpTitle">${title}</h3><p>${content}</p>`;
+        if (example) html += `<div class="example">${example}</div>`;
+        html += `<button class="close-help" id="closeHelpBtn">Got it! ✕</button>`;
+        helpDialog.innerHTML = html;
+        helpOverlay.classList.add('active');
+        
+        // Focus trap
+        const closeBtn = helpDialog.querySelector('#closeHelpBtn');
+        if (closeBtn) setTimeout(() => closeBtn.focus(), 100);
+        
+        // Trap focus inside dialog
+        helpDialog.addEventListener('keydown', function trapFocus(e) {
+          if (e.key === 'Escape') {
+            helpOverlay.classList.remove('active');
+            helpDialog.removeEventListener('keydown', trapFocus);
+          }
+          if (e.key === 'Tab') {
+            const focusable = helpDialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        });
+      }
+
+      // Event delegation for all dynamic elements
+      document.addEventListener('click', function (e) {
+        // Close help
+        if (e.target.classList.contains('close-help') || e.target === helpOverlay) {
+          helpOverlay.classList.remove('active');
+          return;
+        }
+        
+        // Help triggers
+        if (e.target.classList.contains('help-trigger') || e.target.classList.contains('help-trigger-text')) {
+          e.stopPropagation();
+          showHelp(
+            e.target.dataset.helpTitle || '',
+            e.target.dataset.helpText || '',
+            e.target.dataset.helpExample || ''
+          );
+          return;
+        }
+        
+        // Copy buttons
+        if (e.target.classList.contains('copy-value-btn')) {
+          e.stopPropagation();
+          const val = e.target.dataset.value;
+          navigator.clipboard.writeText(val).then(() => showToast('📋 Copied: ' + val));
+          return;
+        }
+        
+        // Related links
+        if (e.target.classList.contains('related-link')) {
+          e.stopPropagation();
+          const endpointId = e.target.dataset.endpoint;
+          const addr = e.target.dataset.addr;
+          const ep = endpoints.find(x => x.id === endpointId);
+          if (ep) {
+            currentGroup = ep.group;
+            updateGroupButtons();
+            selectedEndpoint = ep;
+            paramValues = {};
+            if (addr) setParamValue('kaspaAddress', addr);
+            renderAll();
+            clearResponse();
+            encodeState();
+            if (window.innerWidth <= 850) inputPanelEl.scrollIntoView({ behavior: 'smooth' });
+          }
+          return;
+        }
+        
+        // Endpoint cards (desktop)
+        if (e.target.closest('.endpoint-card') && !e.target.classList.contains('help-trigger')) {
+          const card = e.target.closest('.endpoint-card');
+          const ep = endpoints.find(x => x.id === card.dataset.id);
+          if (ep) {
+            selectedEndpoint = ep;
+            paramValues = {};
+            renderAll();
+            clearResponse();
+            encodeState();
+            if (window.innerWidth <= 850) inputPanelEl.scrollIntoView({ behavior: 'smooth' });
+          }
+          return;
+        }
+        
+        // Mobile endpoint chips
+        if (e.target.closest('.mobile-endpoint-chip') && !e.target.classList.contains('help-trigger')) {
+          const chip = e.target.closest('.mobile-endpoint-chip');
+          const ep = endpoints.find(x => x.id === chip.dataset.id);
+          if (ep) {
+            selectedEndpoint = ep;
+            paramValues = {};
+            renderAll();
+            clearResponse();
+            encodeState();
+            if (window.innerWidth <= 850) inputPanelEl.scrollIntoView({ behavior: 'smooth' });
+          }
+          return;
+        }
+        
+        // Toggle buttons
+        if (e.target.classList.contains('toggle-btn')) {
+          const v = e.target.dataset.value;
+          setParamValue(
+            e.target.dataset.param,
+            v === 'true' ? true : (v === 'false' ? false : v)
+          );
+          renderInputPanel();
+          encodeState();
+          return;
+        }
+        
+        // Collapsible headers
+        if (e.target.classList.contains('collapsible-header')) {
+          e.target.classList.toggle('open');
+          e.target.nextElementSibling.classList.toggle('open');
+          return;
+        }
+        
+        // Try example button
+        if (e.target.classList.contains('try-example-btn')) {
+          handleTryExample();
+          return;
+        }
+        
+        // Send button
+        if (e.target.id === 'sendBtn' || e.target.closest('#sendBtn')) {
+          executeRequest();
+          return;
+        }
+      });
+
+      // Input event delegation for text inputs
+      document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('text-input')) {
+          const param = selectedEndpoint?.params.find(p => p.name === e.target.dataset.param);
+          if (!param) return;
+          let v = e.target.value;
+          if (param.type === 'array') v = v.split(',').map(s => s.trim()).filter(s => s);
+          else if (param.type === 'integer') v = v === '' ? '' : parseInt(v) || 0;
+          setParamValue(e.target.dataset.param, v);
+          const preview = document.getElementById('urlPreview');
+          if (preview) preview.innerText = buildFullUrl();
+          encodeState();
+        }
+      });
+
+      // Builder guide functionality with debounce
+      setTimeout(() => {
+        const builderInput = document.getElementById('builderInput');
+        const builderSuggestions = document.getElementById('builderSuggestions');
+        
+        if (!builderInput || !builderSuggestions) return;
+        
+        const debouncedSearch = debounce(function(query) {
+          if (query.length < 1) {
+            builderSuggestions.classList.remove('active');
+            builderSuggestions.innerHTML = '';
+            return;
+          }
+          
+          let matches = builderGuides;
+          if (query.length >= 2) {
+            matches = builderGuides.filter(g => 
+              g.keywords.some(kw => kw.includes(query) || query.includes(kw))
+            );
+          }
+          
+          if (matches.length === 0) {
+            builderSuggestions.innerHTML = '<div style="padding:0.8rem;color:#6b7280;font-size:0.8rem;text-align:center;" role="option">No matches — try "balance", "payment", "mining"...</div>';
+          } else {
+            builderSuggestions.innerHTML = matches.slice(0, 8).map((g, i) => `
+              <div class="builder-suggestion-item" data-endpoint="${g.endpoint}" role="option" tabindex="0" aria-posinset="${i + 1}" aria-setsize="${Math.min(matches.length, 8)}">
+                <span class="suggestion-icon">${g.icon}</span>
+                <span class="suggestion-text">
+                  <div class="suggestion-title">${g.title}</div>
+                  <div class="suggestion-desc">${g.desc}</div>
+                </span>
+              </div>
+            `).join('');
+          }
+          builderSuggestions.classList.add('active');
+        }, 200);
+
+        builderInput.addEventListener('input', function() {
+          debouncedSearch(this.value.trim().toLowerCase());
+        });
+
+        builderSuggestions.addEventListener('click', function(e) {
+          const item = e.target.closest('.builder-suggestion-item');
+          if (!item) return;
+          selectBuilderSuggestion(item.dataset.endpoint);
+        });
+        
+        // Keyboard navigation for suggestions
+        builderSuggestions.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            const item = e.target.closest('.builder-suggestion-item');
+            if (item) selectBuilderSuggestion(item.dataset.endpoint);
+          }
+        });
+
+        builderInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            builderSuggestions.classList.remove('active');
+            builderSuggestions.innerHTML = '';
+          }
+        });
+
+        document.addEventListener('click', function(e) {
+          if (!e.target.closest('.builder-guide')) {
+            builderSuggestions.classList.remove('active');
+            builderSuggestions.innerHTML = '';
+          }
+        });
+        
+        function selectBuilderSuggestion(endpointId) {
+          const ep = endpoints.find(e => e.id === endpointId);
+          if (ep) {
+            currentGroup = ep.group;
+            updateGroupButtons();
+            selectedEndpoint = ep;
+            paramValues = {};
+            renderAll();
+            clearResponse();
+            encodeState();
+            builderInput.value = '';
+            builderSuggestions.classList.remove('active');
+            builderSuggestions.innerHTML = '';
+            if (window.innerWidth <= 850) inputPanelEl.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      }, 200);
+
+      // Mobile category pills
+      document.querySelectorAll('.mobile-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentGroup = btn.dataset.group;
+          updateGroupButtons();
+          selectedEndpoint = endpoints.find(e => e.group === currentGroup) || endpoints[0];
+          paramValues = {};
+          renderAll();
+          clearResponse();
+          encodeState();
+        });
+      });
+
+      // Sidebar intent buttons
+      document.querySelectorAll('.intent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentGroup = btn.dataset.group;
+          updateGroupButtons();
+          selectedEndpoint = endpoints.find(e => e.group === currentGroup) || endpoints[0];
+          paramValues = {};
+          renderAll();
+          clearResponse();
+          encodeState();
+        });
+      });
+
+      // Keyboard shortcut: Ctrl+Enter to send
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          executeRequest();
+        }
+      });
+
+      function renderEndpointList() {
+        const filtered = endpoints.filter(e => e.group === currentGroup);
+        
+        if (window.innerWidth > 850) {
+          endpointListEl.style.display = '';
+          endpointListEl.innerHTML = filtered.map(ep => {
+            const sel = (selectedEndpoint && selectedEndpoint.id === ep.id) ? 'selected' : '';
+            return `<div class="endpoint-card ${sel}" data-id="${ep.id}" role="option" aria-selected="${sel ? 'true' : 'false'}" tabindex="0">
+              <span class="endpoint-method">${ep.method}</span>
+              <span class="endpoint-summary">${ep.summary}</span>
+              <button class="help-trigger" data-help-title="${ep.summary.replace(/"/g, '&quot;')}" data-help-text="${ep.help.replace(/"/g, '&quot;')}" data-help-example="${ep.path}" title="What is this?" aria-label="Help for ${ep.summary}">?</button>
+            </div>`;
+          }).join('');
+          
+          const groupNames = { network: '📊 Network & Market', blocks: '🧱 Block Explorer', transactions: '🔍 Transactions', addresses: '🏦 Wallet & Balance' };
+          const existingBreadcrumb = endpointListEl.querySelector('.breadcrumb');
+          if (existingBreadcrumb) existingBreadcrumb.remove();
+          const bc = document.createElement('div');
+          bc.className = 'breadcrumb';
+          bc.style.cssText = 'font-size:0.7rem;color:#6b7280;padding:0 0.3rem 0.4rem;';
+          bc.textContent = groupNames[currentGroup] || currentGroup;
+          endpointListEl.insertBefore(bc, endpointListEl.firstChild);
+        }
+        
+        if (window.innerWidth <= 850) {
+          let strip = document.getElementById('mobileEndpointStrip');
+          if (!strip) {
+            strip = document.createElement('div');
+            strip.className = 'mobile-endpoint-strip';
+            strip.id = 'mobileEndpointStrip';
+            strip.setAttribute('role', 'listbox');
+            strip.setAttribute('aria-label', 'API endpoints');
+            const workspace = document.querySelector('.workspace');
+            if (workspace) workspace.insertBefore(strip, workspace.firstChild);
+          }
+          
+          strip.innerHTML = filtered.map(ep => {
+            const sel = (selectedEndpoint && selectedEndpoint.id === ep.id) ? 'selected' : '';
+            return `<button class="mobile-endpoint-chip ${sel}" data-id="${ep.id}" role="option" aria-selected="${sel ? 'true' : 'false'}">${ep.summary}</button>`;
+          }).join('');
+        }
+      }
+
+      function renderInputPanel() {
+        if (!selectedEndpoint) return;
+        const ep = selectedEndpoint;
+        let html = `<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.7rem;flex-wrap:wrap;"><strong style="color:#b9d5ff;">📖 ${ep.summary}</strong><button class="help-trigger-text" data-help-title="${ep.summary.replace(/"/g, '&quot;')}" data-help-text="${ep.help.replace(/"/g, '&quot;')}" data-help-example="${ep.path}" aria-label="Learn about ${ep.summary}">What's this? ⓘ</button></div>`;
+        
+        if (ep.useCase) {
+          html += `<div style="background:#151a21;border-left:2px solid #2dd4bf;padding:0.4rem 0.7rem;margin-bottom:0.6rem;border-radius:0 8px 8px 0;font-size:0.72rem;color:#9ca3af;line-height:1.4;">💡 <strong>Build with this:</strong> ${ep.useCase}</div>`;
+        }
+        
+        html += `<h3 style="margin-bottom:0.4rem;color:#b9d5ff;font-size:clamp(0.85rem,2.5vw,1.1rem);">${ep.method} ${ep.path}</h3>`;
+        
+        const hasComplexParams = ep.params.some(p => (p.required || p.name.includes('blueScore') || p.name.includes('Blue')) && (p.pattern || p.placeholder?.includes('64-char') || p.name.includes('blueScore') || p.name.includes('Blue')));
+        if (hasComplexParams) {
+          html += `<button class="try-example-btn" style="background:transparent;border:0.5px dashed #374151;color:#6b7280;padding:0.25rem 0.6rem;border-radius:6px;font-size:0.7rem;cursor:pointer;margin-bottom:0.6rem;">🎲 Try with example</button>`;
+        }
+        
+        if (ep.params.length === 0) html += `<p style="color:#8fa7c7;">✅ No parameters needed. Just hit SEND.</p>`;
+        
+        ep.params.forEach(param => {
+          const val = getParamValue(param);
+          html += `<div class="param-row"><div class="param-label">${param.label || param.name} ${param.required ? '<span class="required-star">*</span>' : ''}${param.help ? `<button class="help-trigger" data-help-title="${(param.label || param.name).replace(/"/g, '&quot;')}" data-help-text="${param.help.replace(/"/g, '&quot;')}" style="width:20px;height:20px;font-size:0.7rem;" aria-label="Help for ${param.label || param.name}">?</button>` : ''}</div>`;
+          
+          if (param.type === 'boolean') {
+            html += `<div class="toggle-group"><button class="toggle-btn ${val === true ? 'active' : ''}" data-param="${param.name}" data-value="true">✅ Yes</button><button class="toggle-btn ${val === false ? 'active' : ''}" data-param="${param.name}" data-value="false">❌ No</button></div>`;
+          } else if (param.type === 'enum') {
+            html += `<div class="toggle-group">${param.enumValues.map(ev => `<button class="toggle-btn ${val === ev ? 'active' : ''}" data-param="${param.name}" data-value="${ev}">${ev}</button>`).join('')}</div>`;
+          } else {
+            const isValid = validateParam(param, val);
+            const validationClass = val && val !== '' ? (isValid ? 'valid-input' : 'invalid-input') : '';
+            const validationMsg = val && val !== '' && !isValid ? getValidationMsg(param) : '';
+            html += `<input class="text-input ${validationClass}" data-param="${param.name}" placeholder="${param.placeholder || ''}" value="${Array.isArray(val) ? val.join(',') : (val || '')}" autocomplete="off" aria-label="${param.label || param.name}" aria-invalid="${!isValid && val !== ''}">`;
+            if (validationMsg) html += `<span style="font-size:0.65rem;color:#fca5a5;display:block;margin-top:0.2rem;" role="alert">${validationMsg}</span>`;
+            if (val && val !== '' && isValid) html += `<span style="font-size:0.65rem;color:#4ade80;display:block;margin-top:0.2rem;">✅ Looks good!</span>`;
+          }
+          html += `</div>`;
+        });
+        
+        html += `<div class="url-preview" id="urlPreview">${buildFullUrl()}</div>`;
+        html += `<button class="send-btn" id="sendBtn">📡 SEND Request <kbd class="kbd" style="margin-left:4px;">Ctrl+Enter</kbd></button>`;
+        inputPanelEl.innerHTML = html;
+      }
+
+      async function handleTryExample() {
+        const ep = selectedEndpoint;
+        if (!ep) return;
+        
+        if (ep.params.some(p => p.name === 'lowHash')) {
+          try {
+            const recentHash = await fetchRecentBlockHash();
+            setParamValue('lowHash', recentHash);
+            EXAMPLES.lowHash = recentHash;
+          } catch(e) {
+            setParamValue('lowHash', EXAMPLES.blockId);
+          }
+          setParamValue('includeBlocks', true);
+          setParamValue('includeTransactions', true);
+        }
+        
+        if (ep.params.some(p => p.name === 'blueScoreGte' || p.name === 'blueScore' || p.name === 'blueScoreLt')) {
+          try {
+            const vcs = await fetch(API_BASE + '/info/virtual-chain-blue-score').then(r => r.json());
+            if (vcs.blueScore) {
+              setParamValue('blueScoreGte', vcs.blueScore - 100);
+            }
+          } catch(e) {
+            setParamValue('blueScoreGte', 260890);
+          }
+          setParamValue('includeTransactions', true);
+        }
+        
+        ep.params.forEach(p => {
+          if (p.name === 'blockId') setParamValue(p.name, EXAMPLES.blockId);
+          else if (p.name === 'kaspaAddress') setParamValue(p.name, EXAMPLES.kaspaAddress);
+          else if (p.name === 'transaction_id') setParamValue(p.name, EXAMPLES.transactionId);
+          else if (p.name === 'day_or_month') setParamValue(p.name, EXAMPLES.day_or_month);
+        });
+        
+        renderInputPanel();
+        encodeState();
+        showToast('🎲 Example data filled! Hit SEND to see results.');
+      }
+
+      function getParamValue(param) {
+        if (paramValues[param.name] !== undefined) return paramValues[param.name];
+        return param.default !== undefined ? param.default : (param.type === 'boolean' ? false : (param.type === 'array' ? [] : ''));
+      }
+      
+      function setParamValue(name, value) { paramValues[name] = value; }
+      
+      function buildFullUrl() {
+        if (!selectedEndpoint) return '';
+        let path = selectedEndpoint.path;
+        const qp = new URLSearchParams();
+        
+        selectedEndpoint.params.forEach(p => {
+          const v = getParamValue(p);
+          if (p.in === 'path' && v) {
+            path = path.replace(`{${p.name}}`, encodeURIComponent(v));
+          } else if (p.in === 'query' || (!p.in && p.name)) {
+            if (p.type === 'boolean') {
+              if (v !== p.default) {
+                qp.set(p.name, v);
+              }
+            } else if (p.type !== 'array') {
+              if (v !== '' && v !== undefined && v !== p.default) {
+                qp.set(p.name, v);
+              }
+            }
+          }
+        });
+        
+        const qs = qp.toString();
+        return API_BASE + path + (qs ? '?' + qs : '');
+      }
+
+      async function executeRequest() {
+        if (!selectedEndpoint) return;
+        
+        // Cancel any in-flight request
+        if (abortController) {
+          abortController.abort();
+        }
+        abortController = new AbortController();
+        
+        const url = buildFullUrl();
+        const startTime = performance.now();
+        
+        // Show skeleton loading
+        responsePanel.innerHTML = `
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text short"></div>
+          <div class="skeleton skeleton-value"></div>
+          <div class="skeleton skeleton-text"></div>
+          <p class="loading" style="margin-top:1rem;">⏳ Fetching ${url}...</p>
+        `;
+        
+        if (window.innerWidth <= 850) responsePanel.scrollIntoView({ behavior: 'smooth' });
+        
+        // Disable send button
+        const sendBtn = document.getElementById('sendBtn');
+        if (sendBtn) sendBtn.disabled = true;
+        
+        let relatedHTML = '';
+        try {
+          let opts = { 
+            method: selectedEndpoint.method, 
+            headers: { 'Accept': 'application/json' },
+            signal: abortController.signal
+          };
+          
+          if (selectedEndpoint.method === 'POST') {
+            opts.headers['Content-Type'] = 'application/json';
+            const body = {};
+            selectedEndpoint.params.filter(p => p.in === 'body' || p.type === 'array').forEach(p => {
+              const v = getParamValue(p);
+              if (p.name === 'transactionIds') body.transactionIds = Array.isArray(v) ? v : v.split(',').map(s => s.trim()).filter(s => s);
+              else if (p.name === 'addresses') body.addresses = Array.isArray(v) ? v : v.split(',').map(s => s.trim()).filter(s => s);
+              else if (p.name === 'transaction') { try { body.transaction = JSON.parse(v); } catch (e) { body.transaction = v; } }
+              else body[p.name] = v;
+            });
+            if (Object.keys(body).length) opts.body = JSON.stringify(body);
+          }
+          
+          const res = await fetch(url, opts);
+          const endTime = performance.now();
+          const responseTime = (endTime - startTime).toFixed(0);
+          const json = await res.json();
+          
+          let summaryHTML = '';
+          if (selectedEndpoint.summaryType === 'block') summaryHTML = generateBlockSummary(json);
+          else if (selectedEndpoint.summaryType === 'blocksList') summaryHTML = generateBlocksListSummary(json);
+          else if (selectedEndpoint.summaryType === 'health') summaryHTML = generateHealthSummary(json);
+          else if (selectedEndpoint.summaryType === 'transaction') summaryHTML = generateTransactionSummary(json);
+          else if (selectedEndpoint.summaryType === 'txsearch') summaryHTML = generateTxSearchSummary(json);
+          else if (selectedEndpoint.summaryType === 'txacceptance') summaryHTML = generateTxAcceptanceSummary(json);
+          else if (selectedEndpoint.summaryType) summaryHTML = generateAddressSummary(json, selectedEndpoint.summaryType);
+          
+          let errorHTML = '';
+          if (!res.ok) errorHTML = `<div class="error-helper">${getErrorHelp(res.status)}</div>`;
+          
+          let structuredHTML = '';
+          
+          // Related endpoint suggestions
+          if (selectedEndpoint.id === 'balance') {
+            const addr = getParamValue(selectedEndpoint.params[0]);
+            relatedHTML = `<div style="margin-top:0.8rem;padding:0.6rem;background:#151a21;border-radius:8px;font-size:0.75rem;">
+              <span style="color:#6b7280;">Related:</span>
+              <button class="related-link" data-endpoint="utxos" data-addr="${addr}" style="background:transparent;border:none;color:#2dd4bf;cursor:pointer;margin-left:0.5rem;">View UTXOs →</button>
+              <button class="related-link" data-endpoint="fullTxsPage" data-addr="${addr}" style="background:transparent;border:none;color:#2dd4bf;cursor:pointer;margin-left:0.5rem;">Transaction History →</button>
+              <button class="related-link" data-endpoint="txCountAddr" data-addr="${addr}" style="background:transparent;border:none;color:#2dd4bf;cursor:pointer;margin-left:0.5rem;">Tx Count →</button>
+            </div>`;
+          } else if (selectedEndpoint.id === 'blockById') {
+            relatedHTML = `<div style="margin-top:0.8rem;padding:0.6rem;background:#151a21;border-radius:8px;font-size:0.75rem;">
+              <span style="color:#6b7280;">Related:</span>
+              <button class="related-link" data-endpoint="blocksList" style="background:transparent;border:none;color:#2dd4bf;cursor:pointer;margin-left:0.5rem;">List next blocks →</button>
+              <button class="related-link" data-endpoint="blocksFromBluescore" style="background:transparent;border:none;color:#2dd4bf;cursor:pointer;margin-left:0.5rem;">Find by blue score →</button>
+            </div>`;
+          }
+
+          if (errorHTML) {
+            structuredHTML += errorHTML;
+          }
+
+          if (summaryHTML) {
+            structuredHTML += summaryHTML;
+          }
+
+          const keyFields = extractKeyFields(json, selectedEndpoint.summaryType);
+          if (keyFields.length > 0) {
+            structuredHTML += '<div class="collapsible-section"><button class="collapsible-header open" aria-expanded="true">📋 Key Details <span class="arrow">▶</span></button><div class="collapsible-body open">';
+            keyFields.forEach(kf => {
+              structuredHTML += `<div class="key-field"><span class="key-label">${kf.label}</span><span class="key-value">${kf.value}</span></div>`;
+            });
+            structuredHTML += '</div></div>';
+          }
+
+          if (relatedHTML) {
+            structuredHTML += relatedHTML;
+          }
+
+          structuredHTML += `<div class="collapsible-section">
+            <button class="collapsible-header" aria-expanded="false">
+              🔧 Raw JSON Response <span class="arrow">▶</span>
+            </button>
+            <div class="collapsible-body">
+              <pre>${JSON.stringify(json, null, 2)}</pre>
+            </div>
+          </div>`;
+          
+          // Add response time
+          structuredHTML += `<div class="response-time">⚡ Response time: ${responseTime}ms | Status: ${res.status} ${res.statusText}</div>`;
+
+          responsePanel.innerHTML = structuredHTML;
+
+          if (window.innerWidth <= 850) {
+            const summaryBox = responsePanel.querySelector('.summary-box');
+            if (summaryBox) summaryBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+
+          setTimeout(() => {
+            responsePanel.querySelectorAll('.summary-value').forEach(el => {
+              el.style.transition = 'all 0.3s';
+              el.style.color = '#e5e7eb';
+              setTimeout(() => { el.style.color = '#9ca3af'; }, 800);
+            });
+          }, 100);
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            responsePanel.innerHTML = `<p style="color:#6b7280;">⏹️ Request cancelled.</p>`;
+          } else {
+            responsePanel.innerHTML = `<div class="error-helper">${getErrorHelp(0)}</div><p style="color:#f87171;">${err.message}</p>`;
+          }
+        } finally {
+          // Re-enable send button
+          if (sendBtn) sendBtn.disabled = false;
+          abortController = null;
+        }
+      }
+
+      function clearResponse() {
+        responsePanel.innerHTML = `<p style="color:#7f95b5;">👆 Configure and click <strong>SEND</strong> or press <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Enter</kbd> to see response.</p>`;
+      }
+      
+      function renderAll() {
+        renderEndpointList();
+        renderInputPanel();
+      }
+
+      function updateGroupButtons() {
+        document.querySelectorAll('.intent-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.group === currentGroup);
+          b.setAttribute('aria-selected', b.dataset.group === currentGroup ? 'true' : 'false');
+        });
+        document.querySelectorAll('.mobile-cat-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.group === currentGroup);
+          b.setAttribute('aria-selected', b.dataset.group === currentGroup ? 'true' : 'false');
+        });
+      }
+
+      // Initialize: try to restore state from URL hash
+      (async function init() {
+        // Fetch a recent block hash for better examples
+        try {
+          const recentHash = await fetchRecentBlockHash();
+          EXAMPLES.blockId = recentHash;
+          EXAMPLES.lowHash = recentHash;
+        } catch(e) {}
+        
+        // Try to restore state
+        if (decodeState()) {
+          updateGroupButtons();
+          renderAll();
+        } else {
+          renderAll();
+          encodeState();
+        }
+        
+        // Listen for hash changes (back/forward navigation)
+        window.addEventListener('hashchange', () => {
+          if (decodeState()) {
+            updateGroupButtons();
+            renderAll();
+            clearResponse();
+          }
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>
