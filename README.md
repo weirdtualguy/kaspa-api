@@ -63,7 +63,7 @@ This project focuses on making those concepts more approachable.
 
 ## Live Demo
 
-Visit: [https://weirdtualguy.github.io/kaspa-api/](https://weirdtualguy.github.io/kaspa-api/)
+Visit: [https://weirdtualguy.github.io/kaspa-api/](https://weirdtualguy.github.io/kaspa-api-explorer/)
 
 ## Credits
 
